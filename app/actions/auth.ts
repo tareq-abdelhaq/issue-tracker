@@ -140,7 +140,7 @@ export async function signUp(formData: FormData): Promise<ActionResponse> {
   }
 }
 
-export async function signout() {
+export async function signOut() {
   try {
     await deleteSession()
   } catch (err) {

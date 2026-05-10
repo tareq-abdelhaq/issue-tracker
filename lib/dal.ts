@@ -1,38 +1,30 @@
 import { db } from '@/db'
 import { eq } from 'drizzle-orm'
 import { users } from '@/db/schema'
+import { getSession } from './auth'
+import { mockDelay } from './utils'
 // import { getSession } from './auth'
 // import { cache } from 'react'
-// import { mockDelay } from './utils'
 // import { unstable_cacheTag as cacheTag } from 'next/cache'
 
-// // Current user
-// export const getCurrentUser = cache(async () => {
-//   const session = await getSession()
-//   if (!session) return null
+// Current user
+export async function getCurrentUser() {
+  const session = await getSession()
 
-//   // Skip database query during prerendering if we don't have a session
-//   // hack until we have PPR https://nextjs.org/docs/app/building-your-application/rendering/partial-prerendering
-//   if (
-//     typeof window === 'undefined' &&
-//     process.env.NEXT_PHASE === 'phase-production-build'
-//   ) {
-//     return null
-//   }
+  if (!session) return null
 
-//   await mockDelay(700)
-//   try {
-//     const result = await db
-//       .select()
-//       .from(users)
-//       .where(eq(users.id, session.userId))
+  try {
+    const results = await db
+      .select()
+      .from(users)
+      .where(eq(users.id, session.userId))
 
-//     return result[0] || null
-//   } catch (error) {
-//     console.error('Error getting user by ID:', error)
-//     return null
-//   }
-// })
+    return results[0] || null
+  } catch (err) {
+    console.log('Error getting user by ID:', err)
+    return null
+  }
+}
 
 // Get user by email
 export async function getUserByEmail(email: string) {
@@ -44,6 +36,27 @@ export async function getUserByEmail(email: string) {
   } catch (err) {
     console.log('Error getting user by email:', err)
     return null
+  }
+}
+
+// Get Issues related to user
+export async function getIssues() {
+  await mockDelay(200)
+  try {
+    const session = await getSession()
+
+    if (!session) {
+      throw new Error('unauthorized')
+    }
+    const issues = await db.query.issues.findMany({
+      where: (issues) => eq(issues.userId, session.userId),
+      with: { user: true },
+      orderBy: (issues, { desc }) => [desc(issues.createdAt)],
+    })
+    return issues
+  } catch (err) {
+    console.log('Error fetching issues:', err)
+    throw new Error('Failed to fetch issues')
   }
 }
 
