@@ -9,6 +9,7 @@ import { mockDelay } from './utils'
 
 // Current user
 export async function getCurrentUser() {
+  await mockDelay(500)
   const session = await getSession()
 
   if (!session) return null
@@ -41,7 +42,7 @@ export async function getUserByEmail(email: string) {
 
 // Get Issues related to user
 export async function getIssues() {
-  await mockDelay(200)
+  await mockDelay(500)
   try {
     const session = await getSession()
 
