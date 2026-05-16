@@ -33,6 +33,8 @@ const IssueSchema = z.object({
   userId: z.string().min(1, 'User ID is required'),
 })
 
+const PartialIssueSchema = IssueSchema.partial()
+
 type IssueData = z.infer<typeof IssueSchema>
 
 export async function createIssue(data: IssueData): Promise<ActionResponse> {
@@ -95,8 +97,7 @@ export async function updateIssue(
     }
 
     // Allow partial validation for updates
-    const UpdateIssueSchema = IssueSchema.partial()
-    const validationResult = UpdateIssueSchema.safeParse(data)
+    const validationResult = PartialIssueSchema.safeParse(data)
 
     if (!validationResult.success) {
       return {
@@ -108,16 +109,9 @@ export async function updateIssue(
 
     // Type safe update object with validated data
     const validatedData = validationResult.data
-    const updateData: Record<string, unknown> = {}
-
-    if (validatedData.title !== undefined)
-      updateData.title = validatedData.title
-    if (validatedData.description !== undefined)
-      updateData.description = validatedData.description
-    if (validatedData.status !== undefined)
-      updateData.status = validatedData.status
-    if (validatedData.priority !== undefined)
-      updateData.priority = validatedData.priority
+    const updateData = Object.fromEntries(
+      Object.entries(validatedData).filter(([_, v]) => v !== undefined),
+    )
 
     // Update issue
     await db.update(issues).set(updateData).where(eq(issues.id, id))
@@ -129,6 +123,34 @@ export async function updateIssue(
       success: false,
       message: 'An error occurred while updating the issue',
       error: 'Failed to update issue',
+    }
+  }
+}
+
+export async function deleteIssue(id: number) {
+  try {
+    // Simulate Server Late Response
+    await mockDelay(700)
+    const user = await getCurrentUser()
+    if (!user) {
+      return {
+        success: false,
+        message: 'Unauthorized Access',
+        error: 'Unauthorized',
+      }
+    }
+
+    await db.delete(issues).where(eq(issues.id, id))
+    return {
+      success: true,
+      message: 'Issue deleted successfully!',
+    }
+  } catch (err) {
+    console.log('Error Deleting Issue:', err)
+    return {
+      success: false,
+      message: 'An error occurred while deleting the issue',
+      error: 'Failed to delete issue',
     }
   }
 }

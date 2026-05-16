@@ -1,6 +1,6 @@
 import { db } from '@/db'
 import { eq } from 'drizzle-orm'
-import { users } from '@/db/schema'
+import { users, issues } from '@/db/schema'
 import { getSession } from './auth'
 import { mockDelay } from './utils'
 // import { getSession } from './auth'
@@ -61,37 +61,17 @@ export async function getIssues() {
   }
 }
 
-// // Fetcher functions for React Query
-// export async function getIssue(id: number) {
-//   try {
-//     await mockDelay(700)
-//     const result = await db.query.issues.findFirst({
-//       where: eq(issues.id, id),
-//       with: {
-//         user: true,
-//       },
-//     })
-//     return result
-//   } catch (error) {
-//     console.error(`Error fetching issue ${id}:`, error)
-//     throw new Error('Failed to fetch issue')
-//   }
-// }
-
-// export async function getIssues() {
-//   'use cache'
-//   cacheTag('issues')
-//   try {
-//     await mockDelay(700)
-//     const result = await db.query.issues.findMany({
-//       with: {
-//         user: true,
-//       },
-//       orderBy: (issues, { desc }) => [desc(issues.createdAt)],
-//     })
-//     return result
-//   } catch (error) {
-//     console.error('Error fetching issues:', error)
-//     throw new Error('Failed to fetch issues')
-//   }
-// }
+// Get Issue Details
+export async function getIssue(id: number) {
+  try {
+    await mockDelay(700)
+    const result = await db.query.issues.findFirst({
+      where: eq(issues.id, id),
+      with: { user: true },
+    })
+    return result
+  } catch (err) {
+    console.log(`Error fetching issue ${id}`, err)
+    throw new Error('Failed to fetch issue')
+  }
+}
