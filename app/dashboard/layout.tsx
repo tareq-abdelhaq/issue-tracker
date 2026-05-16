@@ -2,10 +2,16 @@ import { Suspense } from 'react'
 
 import Navigation from '@/app/components/Navigation'
 import DashboardSkeleton from '@/app/components/DashboardSkeleton'
+import { getCurrentUser } from '@/lib/dal'
+import { redirect } from 'next/navigation'
 
-function DashboardLayout({
+async function DashboardLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
+  const user = await getCurrentUser()
+  if (!user) {
+    redirect('/signin')
+  }
   return (
     <div className="min-h-screen">
       <Navigation />
