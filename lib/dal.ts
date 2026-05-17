@@ -4,9 +4,10 @@ import { users, issues } from '@/db/schema'
 import { getSession } from './auth'
 import { mockDelay } from './utils'
 import { cacheTag } from 'next/cache'
+import { cache } from 'react'
 
 // Current user
-export async function getCurrentUser() {
+export const getCurrentUser = cache(async function () {
   await mockDelay(500)
   const session = await getSession()
 
@@ -23,7 +24,7 @@ export async function getCurrentUser() {
     console.log('Error getting user by ID:', err)
     return null
   }
-}
+})
 
 // Get user by email
 export async function getUserByEmail(email: string) {
