@@ -3,9 +3,7 @@ import { eq } from 'drizzle-orm'
 import { users, issues } from '@/db/schema'
 import { getSession } from './auth'
 import { mockDelay } from './utils'
-// import { getSession } from './auth'
-// import { cache } from 'react'
-// import { unstable_cacheTag as cacheTag } from 'next/cache'
+import { cacheTag } from 'next/cache'
 
 // Current user
 export async function getCurrentUser() {
@@ -40,17 +38,12 @@ export async function getUserByEmail(email: string) {
   }
 }
 
-// Get Issues related to user
-export async function getIssues() {
-  await mockDelay(500)
+export async function getIssueForUser(userId: string) {
+  'use cache'
+  cacheTag(`issues-${userId}`)
   try {
-    const session = await getSession()
-
-    if (!session) {
-      throw new Error('unauthorized')
-    }
     const issues = await db.query.issues.findMany({
-      where: (issues) => eq(issues.userId, session.userId),
+      where: (issues) => eq(issues.userId, userId),
       with: { user: true },
       orderBy: (issues, { desc }) => [desc(issues.createdAt)],
     })
@@ -59,6 +52,15 @@ export async function getIssues() {
     console.log('Error fetching issues:', err)
     throw new Error('Failed to fetch issues')
   }
+}
+
+// Get Issues related to user
+export async function getIssues() {
+  const session = await getSession()
+  if (!session) {
+    throw new Error('Unauthenticated')
+  }
+  return getIssueForUser(session.userId)
 }
 
 // Get Issue Details

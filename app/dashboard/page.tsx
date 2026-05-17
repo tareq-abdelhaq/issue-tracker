@@ -1,4 +1,4 @@
-import { getCurrentUser, getIssues } from '@/lib/dal'
+import { getIssues } from '@/lib/dal'
 import Link from 'next/link'
 import Button from '../components/ui/Button'
 import { PlusIcon } from 'lucide-react'
@@ -6,14 +6,8 @@ import Badge from '@/app/components/ui/Badge'
 import { formatRelativeTime } from '@/lib/utils'
 import { Priority, Status } from '@/lib/types'
 import { ISSUE_STATUS, ISSUE_PRIORITY } from '@/db/schema'
-import { redirect } from 'next/navigation'
 
 export default async function DashboardPage() {
-  const user = await getCurrentUser()
-  if (!user) {
-    redirect('/signin')
-  }
-
   const issues = await getIssues()
 
   return (
