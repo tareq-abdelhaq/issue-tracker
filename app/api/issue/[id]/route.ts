@@ -6,7 +6,7 @@ import { issues } from '@/db/schema'
 import { eq } from 'drizzle-orm'
 
 export async function GET(
-  req: NextRequest,
+  _: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
   try {

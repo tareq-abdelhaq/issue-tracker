@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
 
-import { SignInSchema } from '@/app/actions/auth'
 import { getUserByEmail } from '@/lib/dal'
 import { verifyPassword, createSession } from '@/lib/auth'
 
